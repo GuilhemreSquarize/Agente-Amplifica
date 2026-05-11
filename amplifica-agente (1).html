@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amplifica — Agente Estratégico</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #00C896;
+    --brand-dark: #00A87E;
+    --brand-dim: rgba(0,200,150,0.12);
+    --bg: #0A0F0D;
+    --bg2: #111816;
+    --bg3: #182019;
+    --surface: #1A221E;
+    --surface2: #212C27;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(0,200,150,0.25);
+    --text: #E8F0EC;
+    --text2: #8FA89A;
+    --text3: #5A7066;
+    --danger: #FF6B6B;
+    --warn: #FFB347;
+    --info: #60A5FA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* LAYOUT */
+  .app { display: flex; height: 100vh; }
+  .sidebar { width: 260px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* SIDEBAR */
+  .logo { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+  .logo-mark { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: var(--brand); letter-spacing: -0.5px; }
+  .logo-sub { font-size: 11px; color: var(--text3); letter-spacing: 0.05em; margin-top: 2px; }
+
+  .nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+  .nav-section { margin-bottom: 20px; }
+  .nav-label { font-size: 10px; font-weight: 500; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text2); transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; }
+  .nav-item:hover { background: var(--surface); color: var(--text); }
+  .nav-item.active { background: var(--brand-dim); color: var(--brand); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; font-size: 10px; background: var(--brand-dim); color: var(--brand); padding: 1px 7px; border-radius: 20px; font-weight: 500; }
+
+  .sidebar-footer { padding: 14px 16px; border-top: 1px solid var(--border); }
+  .model-pill { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text3); }
+  .model-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 6px var(--brand); flex-shrink: 0; }
+
+  /* MAIN AREA */
+  .topbar { height: 56px; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 12px; flex-shrink: 0; }
+  .topbar-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 15px; color: var(--text); }
+  .topbar-desc { font-size: 12px; color: var(--text3); margin-left: 4px; }
+  .topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+  .btn { padding: 7px 16px; border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; font-weight: 500; transition: all 0.15s; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface); color: var(--text); }
+  .btn-brand { background: var(--brand); color: #0A0F0D; }
+  .btn-brand:hover { background: var(--brand-dark); }
+
+  /* CONTENT PANELS */
+  .content { flex: 1; overflow-y: auto; padding: 24px; display: none; }
+  .content.active { display: block; }
+
+  /* CHAT */
+  .chat-wrap { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+  .chat-wrap.active { display: flex; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .msg { display: flex; gap: 12px; max-width: 800px; }
+  .msg.user { flex-direction: row-reverse; margin-left: auto; }
+  .msg-avatar { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; font-weight: 600; font-family: 'Syne', sans-serif; }
+  .msg-avatar.agent { background: var(--brand-dim); color: var(--brand); border: 1px solid var(--border-accent); }
+  .msg-avatar.user-av { background: var(--surface2); color: var(--text2); }
+  .msg-bubble { padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.7; max-width: 680px; }
+  .msg.agent .msg-bubble { background: var(--surface); border: 1px solid var(--border); border-top-left-radius: 4px; color: var(--text); }
+  .msg.user .msg-bubble { background: var(--brand-dim); border: 1px solid var(--border-accent); border-top-right-radius: 4px; color: var(--text); }
+  .msg-bubble strong { color: var(--brand); font-weight: 500; }
+  .msg-bubble ul { padding-left: 18px; margin-top: 6px; }
+  .msg-bubble li { margin-bottom: 4px; }
+  .msg-bubble .tag { display: inline-block; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-size: 11px; padding: 2px 8px; border-radius: 6px; margin: 4px 3px 0 0; }
+  .msg-bubble .card-mini { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 13px; }
+  .msg-bubble .card-mini + .card-mini { margin-top: 6px; }
+  .msg-bubble .card-mini h4 { font-size: 12px; color: var(--brand); font-weight: 500; margin-bottom: 4px; }
+  .typing { display: flex; align-items: center; gap: 4px; padding: 12px 16px; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+  /* QUICK ACTIONS */
+  .quick-actions { padding: 0 24px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick-btn { padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; white-space: nowrap; }
+  .quick-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-dim); }
+
+  /* INPUT */
+  .chat-input-area { padding: 16px 24px 20px; border-top: 1px solid var(--border); flex-shrink: 0; }
+  .input-row { display: flex; gap: 10px; align-items: flex-end; }
+  .input-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text); resize: none; outline: none; transition: border-color 0.15s; min-height: 48px; max-height: 120px; line-height: 1.5; }
+  .input-box:focus { border-color: var(--border-accent); }
+  .input-box::placeholder { color: var(--text3); }
+  .send-btn { width: 48px; height: 48px; border-radius: 12px; background: var(--brand); border: none; cursor: pointer; color: #0A0F0D; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+  .send-btn:hover { background: var(--brand-dark); transform: scale(1.03); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* DASHBOARD PANEL */
+  .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+  .metric-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+  .metric-val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; color: var(--text); }
+  .metric-sub { font-size: 12px; color: var(--brand); margin-top: 4px; }
+  .section-heading { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 12px; margin-top: 24px; }
+  .section-heading:first-child { margin-top: 0; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; transition: border-color 0.15s; }
+  .card:hover { border-color: var(--border-accent); }
+  .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .card-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--brand-dim); color: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .card-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .card-body { font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .pill { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 20px; margin: 3px 3px 0 0; }
+  .pill-green { background: rgba(0,200,150,0.12); color: var(--brand); border: 1px solid rgba(0,200,150,0.2); }
+  .pill-warn { background: rgba(255,179,71,0.12); color: var(--warn); border: 1px solid rgba(255,179,71,0.2); }
+  .pill-info { background: rgba(96,165,250,0.12); color: var(--info); border: 1px solid rgba(96,165,250,0.2); }
+
+  /* SCRIPTS PANEL */
+  .script-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stab { padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; cursor: pointer; color: var(--text2); background: none; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .stab.active { background: var(--brand-dim); color: var(--brand); border-color: var(--border-accent); }
+  .script-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; display: none; }
+  .script-card.active { display: block; }
+  .script-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .script-text { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; font-size: 13px; color: var(--text); line-height: 1.8; margin-bottom: 10px; font-style: italic; }
+  .script-tips { margin-top: 14px; }
+  .script-tip { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text2); padding: 6px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .script-tip:last-child { border-bottom: none; }
+  .tip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); margin-top: 6px; flex-shrink: 0; }
+  .copy-btn { padding: 6px 14px; border-radius: 6px; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .copy-btn:hover { color: var(--brand); border-color: var(--border-accent); }
+
+  /* SEGMENTS */
+  .seg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .seg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.15s; }
+  .seg-card:hover, .seg-card.active { border-color: var(--brand); background: var(--brand-dim); }
+  .seg-emoji { font-size: 24px; margin-bottom: 8px; }
+  .seg-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .seg-desc { font-size: 12px; color: var(--text3); margin-top: 3px; }
+  .seg-detail { background: var(--surface); border: 1px solid var(--border-accent); border-radius: 12px; padding: 20px; display: none; }
+  .seg-detail.active { display: block; }
+
+  /* ADS PANEL */
+  .ad-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .ad-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .ad-platform { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .ad-platform-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .ad-hook { background: var(--bg3); border-left: 2px solid var(--brand); border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 8px; font-style: italic; }
+  .ad-meta { font-size: 11px; color: var(--text3); display: flex; gap: 10px; }
+
+  /* API KEY MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 200; display: flex; align-items: center; justify-content: center; }
+  .modal-overlay.hidden { display: none; }
+  .modal { background: var(--bg2); border: 1px solid var(--border-accent); border-radius: 16px; padding: 32px; width: 100%; max-width: 460px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+  .modal-logo { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--brand); margin-bottom: 6px; }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .modal-desc { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 20px; }
+  .modal-desc a { color: var(--brand); text-decoration: none; }
+  .modal-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+  .modal-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--text); outline: none; transition: border-color 0.15s; margin-bottom: 8px; }
+  .modal-input:focus { border-color: var(--border-accent); }
+  .modal-input::placeholder { color: var(--text3); }
+  .modal-note { font-size: 11px; color: var(--text3); margin-bottom: 20px; line-height: 1.6; }
+  .modal-note span { color: var(--brand); }
+  .modal-btn { width: 100%; padding: 12px; border-radius: 10px; background: var(--brand); border: none; color: #0A0F0D; font-size: 14px; font-weight: 600; font-family: 'Syne', sans-serif; cursor: pointer; transition: background 0.15s; }
+  .modal-btn:hover { background: var(--brand-dark); }
+  .modal-error { font-size: 12px; color: var(--danger); margin-bottom: 12px; display: none; padding: 8px 12px; background: rgba(255,107,107,0.08); border-radius: 8px; border: 1px solid rgba(255,107,107,0.2); }
+  /* API STATUS in sidebar */
+  .api-status { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 8px; cursor: pointer; padding: 6px 8px; border-radius: 8px; transition: background 0.15s; }
+  .api-status:hover { background: var(--surface); }
+  .api-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .api-dot.ok { background: var(--brand); box-shadow: 0 0 6px var(--brand); }
+  .api-dot.missing { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+  .api-label { color: var(--text3); }
+  .api-change { margin-left: auto; font-size: 11px; color: var(--text3); text-decoration: underline; }
+
+  /* LOADING */
+  #loading-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.5s; }
+  .loading-logo { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: var(--brand); margin-bottom: 16px; }
+  .loading-bar { width: 200px; height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .loading-fill { height: 100%; background: var(--brand); animation: load 1.5s ease-in-out forwards; }
+  @keyframes load { from { width: 0 } to { width: 100% } }
+  .loading-text { font-size: 13px; color: var(--text3); margin-top: 12px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg { animation: fadeIn 0.25s ease; }
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="loading-logo">Amplifica</div>
+  <div class="loading-bar"><div class="loading-fill"></div></div>
+  <div class="loading-text">Iniciando agente estratégico...</div>
+</div>
+
+<div class="app" id="app" style="opacity:0;transition:opacity 0.4s;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">⚡ Amplifica</div>
+      <div class="logo-sub">Central estratégica</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Principal</div>
+        <button class="nav-item active" onclick="navigate('agent')">
+          <span class="icon">🤖</span> Agente IA
+          <span class="nav-badge">Live</span>
+        </button>
+        <button class="nav-item" onclick="navigate('dashboard')">
+          <span class="icon">📊</span> Dashboard
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Ferramentas</div>
+        <button class="nav-item" onclick="navigate('scripts')">
+          <span class="icon">💬</span> Scripts prontos
+        </button>
+        <button class="nav-item" onclick="navigate('segments')">
+          <span class="icon">🏪</span> Segmentos
+        </button>
+        <button class="nav-item" onclick="navigate('ads')">
+          <span class="icon">📢</span> Ideias de anúncios
+        </button>
+        <button class="nav-item" onclick="navigate('expand')">
+          <span class="icon">🚀</span> Plano de expansão
+        </button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="model-pill">
+        <div class="model-dot"></div>
+        Claude Sonnet 4
+      </div>
+      <div class="api-status" onclick="openApiModal()">
+        <div class="api-dot missing" id="api-dot"></div>
+        <span class="api-label" id="api-label">API Key não configurada</span>
+        <span class="api-change">configurar</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div id="topbar-title" class="topbar-title">Agente Estratégico</div>
+      <div id="topbar-desc" class="topbar-desc">— sua IA focada em crescimento da Amplifica</div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="clearChat()">Limpar chat</button>
+        <button class="btn btn-brand" onclick="quickPrompt('Me dê um diagnóstico completo do que devo focar agora para crescer a Amplifica')">Diagnóstico rápido ↗</button>
+      </div>
+    </div>
+
+    <!-- AGENT CHAT -->
+    <div class="chat-wrap active" id="panel-agent">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg agent">
+          <div class="msg-avatar agent">A</div>
+          <div class="msg-bubble">
+            Olá! Sou o <strong>Agente Amplifica</strong> — fui treinado especialmente para ajudar você a crescer sua empresa de digitalização de lojas físicas.<br><br>
+            Posso te ajudar com:<br>
+            <ul>
+              <li>📊 Estratégias por segmento (padarias, moda, pet shop, etc.)</li>
+              <li>💬 Scripts de abordagem por WhatsApp, e-mail e presencial</li>
+              <li>📢 Ideias criativas de anúncios para Meta e Google</li>
+              <li>🚀 Como expandir cidade a cidade ou via franquia/parceiros</li>
+              <li>💡 Qualquer dúvida sobre como fechar mais clientes</li>
+            </ul>
+            <br>O que você quer resolver hoje?
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-actions" id="quick-actions">
+        <button class="quick-btn" onclick="quickPrompt('Estratégia para abordar padarias e restaurantes')">🍕 Estratégia para alimentação</button>
+        <button class="quick-btn" onclick="quickPrompt('Me dê ideias de anúncios criativos para Instagram e Facebook')">📱 Ideias de anúncios</button>
+        <button class="quick-btn" onclick="quickPrompt('Como expandir a Amplifica para outras cidades?')">🌎 Expandir cidades</button>
+        <button class="quick-btn" onclick="quickPrompt('Crie um script de WhatsApp para loja de moda feminina')">👗 Script moda feminina</button>
+        <button class="quick-btn" onclick="quickPrompt('Como montar um programa de indicação para clientes existentes?')">🎁 Programa de indicação</button>
+        <button class="quick-btn" onclick="quickPrompt('Quais métricas devo acompanhar toda semana?')">📈 Métricas semanais</button>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-row">
+          <textarea class="input-box" id="user-input" placeholder="Pergunte qualquer coisa sobre estratégia, anúncios, scripts, expansão..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="content" id="panel-dashboard">
+      <div class="section-heading">Visão geral — Amplifica</div>
+      <div class="panel-grid">
+        <div class="metric-card">
+          <div class="metric-label">Abordagens necessárias/semana</div>
+          <div class="metric-val">80</div>
+          <div class="metric-sub">↑ 20–30 via WA + 50 online</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Taxa de conversão esperada</div>
+          <div class="metric-val">8%</div>
+          <div class="metric-sub">↑ Diagnóstico grátis eleva para 30%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Meta clientes — mês 1</div>
+          <div class="metric-val">5–8</div>
+          <div class="metric-sub">↑ Ticket médio R$400–800/mês</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Receita potencial — mês 3</div>
+          <div class="metric-val">R$8k</div>
+          <div class="metric-sub">↑ 20 clientes × ticket R$400</div>
+        </div>
+      </div>
+
+      <div class="section-heading">Canais de aquisição</div>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-top">
+            <div class="card-icon">📱</div>
+            <div class="card-title">Meta Ads (FB + IG)</div>
+          </div>
+          <div class="card-body">Segmente donos de negócio em bairros comerciais. R$30–50/dia. Use vídeo "antes e depois".</div>
+          <div style="margin-top:10px;">
+            <span class="pill pill-green">Alta prioridade</span>
+            <span class="pill pill-warn">R$30/dia</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <div class="card-icon">🔍</div>
+            <div class="card-title">Google Ads + Maps</div>
+          </div>
+          <div class="card-body">Palavras: "vender pela internet" + "loja virtual pequena empresa". Google Meu Negócio é grátis e essencial.</div>
+          <div style="margin-top:10px;">
+            <span class="pill pill-green">Alta prioridade</span>
+            <span class="pill pill-info">Orgânico grátis</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <div class="card-icon">💬</div>
+            <div class="card-title">WhatsApp Cold</div>
+          </div>
+          <div class="card-body">20–30 abordagens/dia via Google Maps. Melhor horário: 9–11h e 14–16h. Taxa resposta: 15–25%.</div>
+          <div style="margin-top:10px;">
+            <span class="pill pill-green">Maior conversão</span>
+            <span class="pill pill-info">Custo zero</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <div class="card-icon">🚶</div>
+            <div class="card-title">Abordagem física</div>
+          </div>
+          <div class="card-body">Visita direta em bairros comerciais. Ofereça diagnóstico gratuito in loco. Leve folder com casos reais.</div>
+          <div style="margin-top:10px;">
+            <span class="pill pill-warn">Médio prazo</span>
+            <span class="pill pill-green">Fecha na hora</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading">Funil de vendas — etapas</div>
+      <div class="card-grid">
+        <div class="card"><div class="card-top"><div class="card-icon">👁️</div><div class="card-title">1. Atração</div></div><div class="card-body">Anúncio, post orgânico ou abordagem chama atenção do lojista.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">2. Lead</div></div><div class="card-body">Lojista pede diagnóstico gratuito, responde WA ou clica no anúncio.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">🤝</div><div class="card-title">3. Reunião</div></div><div class="card-body">Você mostra resultados reais de clientes parecidos com o segmento deles.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">📄</div><div class="card-title">4. Proposta</div></div><div class="card-body">Proposta clara: plano mensal sem burocracia, com garantia de resultados.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">✅</div><div class="card-title">5. Fechamento</div></div><div class="card-body">Contrato assinado, onboarding em 24–48h. Comece a entrega rápida.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">🔁</div><div class="card-title">6. Indicação</div></div><div class="card-body">Cliente satisfeito gera novos leads. Ative programa de referral com desconto.</div></div>
+      </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <div class="content" id="panel-scripts">
+      <div class="section-heading">Scripts prontos para abordagem</div>
+      <div class="script-tabs">
+        <button class="stab active" onclick="showScript('wpp')">💬 WhatsApp</button>
+        <button class="stab" onclick="showScript('email')">📧 E-mail</button>
+        <button class="stab" onclick="showScript('dm')">📸 DM Instagram</button>
+        <button class="stab" onclick="showScript('fisico')">🚶 Presencial</button>
+        <button class="stab" onclick="showScript('followup')">🔄 Follow-up</button>
+      </div>
+
+      <div class="script-card active" id="script-wpp">
+        <div class="script-label">Mensagem inicial — WhatsApp</div>
+        <div class="script-text">
+          "Olá [Nome]! Vi a [Nome da Loja] no Google Maps 👋<br><br>
+          Percebi que vocês ainda não têm uma loja virtual — e acho que vocês perdem bastante venda por isso.<br><br>
+          Trabalho com a Amplifica: ajudamos lojas físicas a vender pela internet, pelo Instagram e WhatsApp, sem complicação.<br><br>
+          Posso te mostrar como funciona em 10 minutinhos? Posso ser por vídeo ou pessoalmente, como preferir 🙂"
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <button class="copy-btn" onclick="copyText('script-wpp')">📋 Copiar script</button>
+          <span class="pill pill-green">Taxa de resposta: 15–25%</span>
+        </div>
+        <div class="script-tips">
+          <div class="script-tip"><div class="tip-dot"></div>Personalize o nome da loja — genérico reduz taxa de resposta</div>
+          <div class="script-tip"><div class="tip-dot"></div>Envie entre 9–11h ou 14–16h em dias úteis</div>
+          <div class="script-tip"><div class="tip-dot"></div>Limite 20–30 mensagens/dia para não ser bloqueado</div>
+          <div class="script-tip"><div class="tip-dot"></div>Se não responder em 2 dias, mande o follow-up</div>
+        </div>
+      </div>
+
+      <div class="script-card" id="script-email">
+        <div class="script-label">E-mail frio — sequência de 3</div>
+        <div class="script-text">
+          <strong style="color:var(--brand);">Assunto:</strong> [Nome da loja] — seus clientes estão buscando vocês online<br><br>
+          "Oi [Nome], tudo bem?<br><br>
+          Encontrei a [loja] quando estava pesquisando negócios na [cidade/bairro] e fiquei curioso: vocês já vendem pela internet?<br><br>
+          Pergunto porque a maioria das buscas por [tipo do produto] já começa pelo celular — e quem não está online perde esse cliente para o concorrente.<br><br>
+          A Amplifica ajuda lojas físicas a montar presença digital e vender pelo Instagram, WhatsApp e loja virtual — sem precisar de TI nem agência cara.<br><br>
+          Posso mandar um caso parecido com o de vocês? Foram resultados bem interessantes.<br><br>
+          Abraço,<br>[Seu nome]"
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <button class="copy-btn" onclick="copyText('script-email')">📋 Copiar e-mail</button>
+          <span class="pill pill-warn">Follow-up no dia 3 e 7</span>
+        </div>
+        <div class="script-tips">
+          <div class="script-tip"><div class="tip-dot"></div>Use Brevo (grátis) para enviar e rastrear aberturas</div>
+          <div class="script-tip"><div class="tip-dot"></div>Assunto personalizado com nome da loja aumenta abertura em 40%</div>
+          <div class="script-tip"><div class="tip-dot"></div>Não venda no e-mail — o objetivo é gerar curiosidade e resposta</div>
+        </div>
+      </div>
+
+      <div class="script-card" id="script-dm">
+        <div class="script-label">DM no Instagram — abordagem calorosa</div>
+        <div class="script-text">
+          "Oi [Nome]! Que produto lindo esse [mencione um produto específico do perfil] 😍<br><br>
+          Vi o perfil de vocês aqui e fiquei impressionado com o trabalho — mas percebi que vocês ainda não têm loja virtual.<br><br>
+          Trabalho com a Amplifica e ajudamos lojas como a de vocês a vender online. Acho que daria muito certo pro tipo de produto que vocês têm!<br><br>
+          Posso te explicar rapidinho como funciona? 🚀"
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <button class="copy-btn" onclick="copyText('script-dm')">📋 Copiar DM</button>
+          <span class="pill pill-green">Interaja antes de enviar</span>
+        </div>
+        <div class="script-tips">
+          <div class="script-tip"><div class="tip-dot"></div>Curta e comente 2–3 posts antes de mandar o DM — espere 1 dia</div>
+          <div class="script-tip"><div class="tip-dot"></div>Mencione algo específico do perfil deles para mostrar que é real</div>
+          <div class="script-tip"><div class="tip-dot"></div>Emoji com moderação — torna a mensagem mais humana</div>
+        </div>
+      </div>
+
+      <div class="script-card" id="script-fisico">
+        <div class="script-label">Abordagem presencial — porta a porta</div>
+        <div class="script-text">
+          "Bom dia! Me chamo [Nome] e trabalho com a Amplifica.<br><br>
+          Passei aqui porque percebi que vocês ainda não têm presença online — e queria entender um pouco mais sobre o negócio de vocês.<br><br>
+          Ajudamos lojas físicas aqui na região a montar loja virtual e começar a vender pelo Instagram e WhatsApp. Alguns clientes nossos duplicaram as vendas nos primeiros 3 meses.<br><br>
+          Posso deixar um material e marcar 15 minutinhos com você essa semana para mostrar como funcionaria pro seu tipo de negócio?"
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <button class="copy-btn" onclick="copyText('script-fisico')">📋 Copiar script</button>
+          <span class="pill pill-info">Objetivo: conseguir contato</span>
+        </div>
+        <div class="script-tips">
+          <div class="script-tip"><div class="tip-dot"></div>Não tente fechar na primeira visita — o objetivo é o WhatsApp deles</div>
+          <div class="script-tip"><div class="tip-dot"></div>Leve um folder simples com 2–3 casos de sucesso reais</div>
+          <div class="script-tip"><div class="tip-dot"></div>Vista-se profissionalmente — transmite credibilidade imediata</div>
+          <div class="script-tip"><div class="tip-dot"></div>Evite horários de pico: fuja de 12h–14h e após 18h</div>
+        </div>
+      </div>
+
+      <div class="script-card" id="script-followup">
+        <div class="script-label">Follow-up — quando não responderam</div>
+        <div class="script-text">
+          <strong style="color:var(--brand);">Dia 3 (WhatsApp):</strong><br>
+          "Oi [Nome]! Só passando pra ver se você teve chance de ver minha mensagem anterior. Sei que é correria no dia a dia!<br><br>
+          Se quiser, posso mandar um vídeo de 2 minutos mostrando como funciona — sem precisar de reunião. Fica mais fácil de avaliar 😊"<br><br>
+          <strong style="color:var(--brand);">Dia 7 (último follow-up):</strong><br>
+          "Oi [Nome], última vez que entro em contato! Caso a situação mude e queiram entrar no mundo digital, estarei por aqui. Sucesso no negócio de vocês! 🙌"
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <button class="copy-btn" onclick="copyText('script-followup')">📋 Copiar follow-up</button>
+          <span class="pill pill-green">40% respondem no follow-up</span>
+        </div>
+        <div class="script-tips">
+          <div class="script-tip"><div class="tip-dot"></div>Nunca mande mais de 3 mensagens no total — respeite limites</div>
+          <div class="script-tip"><div class="tip-dot"></div>O último follow-up é poderoso: quem não estava pronto lembra de você</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEGMENTS -->
+    <div class="content" id="panel-segments">
+      <div class="section-heading">Estratégia por segmento</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:16px;">Clique em um segmento para ver a estratégia específica de abordagem e anúncio.</p>
+      <div class="seg-grid">
+        <div class="seg-card active" onclick="showSeg('alimentacao', this)">
+          <div class="seg-emoji">🍕</div>
+          <div class="seg-name">Alimentação</div>
+          <div class="seg-desc">Padarias, restaurantes, lancherias</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('moda', this)">
+          <div class="seg-emoji">👗</div>
+          <div class="seg-name">Moda & Vestuário</div>
+          <div class="seg-desc">Boutiques, brechós, calçados</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('pet', this)">
+          <div class="seg-emoji">🐾</div>
+          <div class="seg-name">Pet Shop</div>
+          <div class="seg-desc">Petshops, veterinárias, acessórios</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('beleza', this)">
+          <div class="seg-emoji">💅</div>
+          <div class="seg-name">Beleza & Estética</div>
+          <div class="seg-desc">Salões, barbearias, clínicas</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('farmacia', this)">
+          <div class="seg-emoji">💊</div>
+          <div class="seg-name">Farmácia & Saúde</div>
+          <div class="seg-desc">Farmácias, suplementos, óticas</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('casa', this)">
+          <div class="seg-emoji">🛋️</div>
+          <div class="seg-name">Casa & Decoração</div>
+          <div class="seg-desc">Móveis, decoração, artesanato</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('eletrico', this)">
+          <div class="seg-emoji">⚡</div>
+          <div class="seg-name">Material Elétrico</div>
+          <div class="seg-desc">Elétricas, iluminação, instalações</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('ferramentas', this)">
+          <div class="seg-emoji">🔧</div>
+          <div class="seg-name">Ferramentas</div>
+          <div class="seg-desc">Ferragens, EPIs, equipamentos</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('construcao', this)">
+          <div class="seg-emoji">🏗️</div>
+          <div class="seg-name">Material de Construção</div>
+          <div class="seg-desc">Materiais, acabamentos, tintas</div>
+        </div>
+        <div class="seg-card" onclick="showSeg('eletronico', this)">
+          <div class="seg-emoji">📱</div>
+          <div class="seg-name">Eletrônicos</div>
+          <div class="seg-desc">Celulares, informática, acessórios</div>
+        </div>
+      </div>
+
+      <div id="seg-detail-alimentacao" class="seg-detail active">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">🍕 Estratégia para Alimentação</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Perdem vendas para ifood/delivery mas pagam comissão alta (30%). A promessa: venda direto, sem comissão.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Você paga até 30% de comissão pro iFood. Com a Amplifica, seu cliente pede direto pelo WhatsApp e você fica com tudo."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Vídeo mostrando cardápio no WhatsApp com pedidos chegando. CTA: "Pare de pagar comissão — venda direto."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⏰</div><div class="card-title">Melhor horário de abordagem</div></div><div class="card-body">Evite 11h–14h (pico de almoço). Aborde 9–10h30 ou após 15h. Sexta funciona bem.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-moda" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">👗 Estratégia para Moda & Vestuário</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Vendas sazonais e dependência do movimento físico. Querem vender o estoque parado e alcançar mais bairros.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Seu cliente que não pode vir até a loja hoje compra pelo Instagram. Sua roupa chega antes de esgotar."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Carrossel de produtos com preço. Stories com "link na bio". Remarketing para quem visitou perfil.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🤝</div><div class="card-title">Parceria estratégica</div></div><div class="card-body">Ofereça parceria com influencers locais de moda — isso valoriza muito o serviço para este segmento.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-pet" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">🐾 Estratégia para Pet Shop</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Perdendo para grandes redes online (Cobasi, PetLove). Precisam fidelizar e vender recorrência (ração, banho).</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Seus clientes fiéis compram ração todo mês. Com loja virtual, eles pedem por WhatsApp e você entrega sem precisar ir à loja."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Vídeo de pet sendo atendido com depoimento do dono. "Banho e tosa com agendamento online" como isca.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⭐</div><div class="card-title">Diferencial</div></div><div class="card-body">Ofereça clube de assinatura mensal (ração + acessórios) como produto âncora — pet shop adora recorrência.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-beleza" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">💅 Estratégia para Beleza & Estética</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Agenda irregular, dependência de indicação boca a boca, dificuldade de atrair clientes novos.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Sua agenda pode estar cheia todo mês — com perfil profissional e anúncios certos, os clientes chegam até você."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Antes e depois de cortes/unhas/sobrancelha. Depoimento em vídeo de cliente. CTA: "Agende online agora".</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🔑</div><div class="card-title">Serviço âncora</div></div><div class="card-body">Inclua sistema de agendamento online no pacote — é a principal necessidade e aumenta o valor percebido.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-farmacia" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">💊 Estratégia para Farmácia & Saúde</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Perdendo para grandes redes e delivery de remédios. Precisam de delivery local como diferencial.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Seu cliente que está doente em casa não quer sair. Com pedido por WhatsApp e entrega rápida, você fideliza de vez."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Anúncio local no Google para "farmácia delivery [bairro]". Foto do entregador + prazo curto de entrega.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⚠️</div><div class="card-title">Atenção</div></div><div class="card-body">Cuidado com regulamentação de venda de medicamentos online. Foque em produtos livres e higiene.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-eletrico" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">⚡ Estratégia para Material Elétrico</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Eletricistas precisam de peças rápido na obra. A loja perde venda por não ter catálogo online com estoque visível e pedido ágil pelo WhatsApp.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"O eletricista que está numa obra não pode ir até você. Com catálogo online e pedido por WhatsApp, ele pede e você entrega — ou ele passa para buscar já separado."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Google Ads para "material elétrico [cidade] delivery". Vídeo mostrando variedade de estoque com entrega no mesmo dia. Tabela de preços atrativa para eletricistas.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🔑</div><div class="card-title">Público-chave</div></div><div class="card-body">Eletricistas autônomos e pequenas construtoras. Crie lista VIP no WhatsApp com ofertas de peças — eles compram com frequência e fidelizam fácil.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💡</div><div class="card-title">Diferencial digital</div></div><div class="card-body">Catálogo com busca por referência técnica (código, marca). Eletricistas valorizam muito praticidade — encontrar a peça certa em segundos vale mais que preço.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⏰</div><div class="card-title">Melhor horário de abordagem</div></div><div class="card-body">7h30–9h (antes de irem às obras) ou 17h–18h. Evite meio do dia — estão em campo e não conseguem atender.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-ferramentas" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">🔧 Estratégia para Ferramentas</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Perdem para Mercado Livre em preço percebido. Têm estoque diverso mas não conseguem mostrar online — cliente não sabe que a ferramenta que procura está ali.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Seu cliente busca no ML sem saber que você tem aqui, mais barato e na hora. Com catálogo online, você aparece antes deles na pesquisa e ainda entrega hoje."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Vídeo: "Comprou no ML e esperou 7 dias? Aqui você retira hoje." Google Ads para ferramentas específicas + cidade. Reels com unboxing de produtos novos em estoque.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🤝</div><div class="card-title">Público-chave</div></div><div class="card-body">Marceneiros, serralheiros, pintores e pedreiros. Crie grupo VIP no WhatsApp por categoria de profissional — fidelização é altíssima quando você atende bem esse público.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📦</div><div class="card-title">Diferencial digital</div></div><div class="card-body">Catálogo com filtro por marca (Bosch, DeWalt, Makita, Tramontina) e possibilidade de orçamento online para kits — atrai compras maiores de empresa e construtoras.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🌟</div><div class="card-title">Oportunidade</div></div><div class="card-body">Aluguel de ferramentas com reserva online é um serviço adicional pouco explorado localmente — pode ser oferecido como diferencial do pacote digital.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-construcao" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">🏗️ Estratégia para Material de Construção</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Volume enorme de produtos dificulta mostrar tudo. Perdem clientes para grandes redes (Leroy Merlin, C&C). Orçamentos demoram por serem feitos presencialmente.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Seu cliente manda foto da reforma e você manda o orçamento em minutos pelo WhatsApp — sem precisar ir até a loja. Isso fecha venda antes da Leroy Merlin atender."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Vídeo de "orçamento na hora pelo WhatsApp". Google Ads para "material de construção [cidade] entrega". Anúncio de acabamentos com foto real do estoque disponível.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">👷</div><div class="card-title">Público-chave</div></div><div class="card-body">Pedreiros, construtores e arquitetos fazem compras recorrentes e em grande volume. Ofereça conta empresa com histórico de pedidos online — fideliza por anos.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📋</div><div class="card-title">Diferencial digital</div></div><div class="card-body">Calculadora online de quantidade de material (sacos de cimento, cerâmica, telhas) — gera tráfego orgânico enorme e é isca poderosa para captar leads qualificados.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🚚</div><div class="card-title">Ponto de ouro</div></div><div class="card-body">Entrega com caminhão agendada pelo WhatsApp é um diferencial que nenhuma grande rede faz localmente com agilidade — explore isso no anúncio e no script.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-eletronico" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">📱 Estratégia para Eletrônicos</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Concorrência brutal com grandes e-commerces (Amazon, Magalu, Americanas). Clientes pesquisam online sem saber dos diferenciais locais: garantia, assistência e troca na hora.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"No Magalu o produto chega em 7 dias. Na garantia, você manda pelos Correios e espera semanas. Aqui você tem o produto hoje e resolve qualquer problema pessoalmente."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Google Ads para "[produto específico] + cidade" — captura quem já decidiu comprar. Reels com unboxing de lançamentos. Vídeo de preço à vista vs. parcelado online.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💳</div><div class="card-title">Argumento de preço</div></div><div class="card-body">Destaque parcelamento próprio, desconto no PIX e garantia local. Muitas lojas físicas ganham no preço à vista — mostre isso claramente no anúncio e no catálogo.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🔁</div><div class="card-title">Serviço adicional</div></div><div class="card-body">Assistência técnica com agendamento online e status do reparo via WhatsApp — gera recorrência e fidelidade muito forte, difícil de replicar por e-commerce grande.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📲</div><div class="card-title">Canal mais eficaz</div></div><div class="card-body">WhatsApp Business com catálogo de produtos, preço e disponibilidade em estoque em tempo real. Clientes de eletrônico pesquisam muito antes de comprar — facilite esse processo.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-casa" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">🛋️ Estratégia para Casa & Decoração</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Difícil mostrar todos os produtos na loja física. Perdendo para Mercado Livre e OLX sem precisar.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Sua peça de decoração que fica no fundo da loja pode ser vista por centenas de pessoas por dia no Instagram."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Reels mostrando ambientes decorados com os produtos. "Tour pela loja" em vídeo — funciona muito bem nesse segmento.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🌟</div><div class="card-title">Oportunidade</div></div><div class="card-body">Marketplace próprio ou catálogo digital bem feito é ouro para este segmento — diferencial claro da Amplifica.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-eletrico" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">⚡ Estratégia para Material Elétrico</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Eletricistas autônomos e construtoras compram em atacado mas não sabem que a loja tem estoque disponível. Perdem pedidos urgentes para distribuidores com catálogo online.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Seu cliente eletricista está no meio de uma obra e precisa de disjuntor agora. Se ele não achar no seu WhatsApp, compra de quem tiver online. A Amplifica coloca seu estoque na palma da mão do cliente."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Google Ads com "material elétrico [bairro] delivery" — busca de alta intenção. No Instagram, vídeo mostrando catálogo de produtos com preço e disponibilidade em tempo real via WhatsApp.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🏆</div><div class="card-title">Diferencial da Amplifica</div></div><div class="card-body">Catálogo digital com busca por referência de produto (código ABNT, marca). Eletricista digita o que precisa e recebe disponibilidade e preço em segundos — isso fecha o pedido na hora.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🤝</div><div class="card-title">Parceria estratégica</div></div><div class="card-body">Grupos de eletricistas e engenheiros no WhatsApp e Facebook são canais ouro. Entre nesses grupos e ofereça acesso ao catálogo digital como benefício gratuito para membros.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⏰</div><div class="card-title">Melhor horário de abordagem</div></div><div class="card-body">Aborde de 8h–10h (antes do rush do balcão) ou 17h–18h. Evite segunda de manhã — é o dia mais caótico para este segmento.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-ferramentas" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">🔧 Estratégia para Ferramentas & Ferragens</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Perdendo para Mercado Livre, Amazon e grandes redes como Leroy Merlin. O cliente nem sabe que a ferragem do bairro tem o produto mais barato e entrega no mesmo dia.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Seu cliente paga frete de 3 dias no Mercado Livre quando você entregaria hoje. Com a Amplifica, ele compra de você pelo WhatsApp e recebe em horas — sem frete."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Vídeo comparando: "Ferramenta no ML: entrega em 3 dias. Na [Loja]: entrega hoje em [Bairro]." Formato de Reels curto, direto ao ponto. Invista em Google Ads local com "ferragem perto de mim".</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🌟</div><div class="card-title">Oportunidade</div></div><div class="card-body">Pedreiros, marceneiros e pequenos construtores compram de forma recorrente. Monte uma lista VIP no WhatsApp com promoções semanais — fideliza e gera vendas constantes sem anúncio.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🔑</div><div class="card-title">Serviço âncora</div></div><div class="card-body">Catálogo digital com fotos profissionais e preços atualizados. Ferramentas fotogênicas vendem muito no Instagram — foto de furadeira Bosch nova gera engajamento orgânico alto.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⏰</div><div class="card-title">Melhor horário de abordagem</div></div><div class="card-body">Aborde 7h30–9h (antes da correria do balcão com pedreiros) ou 14h–16h. Terça e quarta são os melhores dias.</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-construcao" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">🏗️ Estratégia para Material de Construção</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Dependem de balcão físico e indicação. Construtores e pedreiros autônomos precisam de orçamento rápido — quem responde primeiro fecha. A loja sem presença online perde para quem tem catálogo e responde pelo WhatsApp.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Construtor manda lista de material às 7h da manhã. Quem responder o orçamento primeiro, fecha o pedido. Com a Amplifica, seu orçamento chega na hora — antes de qualquer concorrente."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Google Ads: "material de construção delivery [cidade]" e "orçamento rápido construção". No Instagram, conteúdo educativo funciona bem: "Como economizar na construção comprando certo" — posiciona a loja como especialista.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🏆</div><div class="card-title">Diferencial da Amplifica</div></div><div class="card-body">Sistema de orçamento via WhatsApp: cliente manda a lista, recebe o PDF com valores em minutos. Isso é ouro para este segmento — nenhum concorrente entrega com essa agilidade.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🤝</div><div class="card-title">Parceria estratégica</div></div><div class="card-body">Parcerias com engenheiros civis, arquitetos e construtoras pequenas. Ofereça desconto especial para projetos — eles indicam a loja para todos os clientes deles automaticamente.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⏰</div><div class="card-title">Melhor horário de abordagem</div></div><div class="card-body">Aborde 8h–10h. Este segmento começa muito cedo — quem chega na hora certa é lembrado. Evite sexta à tarde (fluxo de caixa/fechamento semanal).</div></div>
+        </div>
+      </div>
+
+      <div id="seg-detail-eletronico" class="seg-detail">
+        <h3 style="font-family:'Syne',sans-serif;font-size:16px;color:var(--brand);margin-bottom:12px;">📱 Estratégia para Eletrônicos</h3>
+        <div class="card-grid">
+          <div class="card"><div class="card-top"><div class="card-icon">🎯</div><div class="card-title">Dor principal</div></div><div class="card-body">Competição brutal com Amazon, Mercado Livre e grandes redes. A loja pequena não consegue competir em preço — mas pode ganhar em atendimento, garantia local e rapidez de entrega.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">💬</div><div class="card-title">Argumento de venda</div></div><div class="card-body">"Você não vai ganhar do Mercado Livre em preço — mas pode ganhar em confiança, assistência técnica local e entrega no mesmo dia. A Amplifica coloca esses diferenciais em destaque online."</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">📢</div><div class="card-title">Melhor anúncio</div></div><div class="card-body">Unboxing de produto novo em vídeo curto no Instagram — alto engajamento orgânico. Anúncio no Google com "celular [modelo] [cidade] menor preço". Stories com "Chegou hoje: [produto] — manda mensagem!"</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🌟</div><div class="card-title">Oportunidade</div></div><div class="card-body">Assistência técnica + venda é combo poderoso. Clientes que tiveram aparelho consertado na loja confiam e compram o próximo produto lá. A Amplifica pode destacar esse diferencial de "pós-venda local" nos anúncios.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">🔑</div><div class="card-title">Serviço âncora</div></div><div class="card-body">Lançamento de produtos: alerte sua base pelo WhatsApp antes de qualquer concorrente — "iPhone novo chegou, reserve o seu". Lista VIP de clientes fiéis é o maior ativo deste segmento.</div></div>
+          <div class="card"><div class="card-top"><div class="card-icon">⚠️</div><div class="card-title">Atenção</div></div><div class="card-body">Fotos e descrições de produtos eletrônicos precisam ser muito bem feitas — especificações técnicas erradas geram devolução e perda de confiança. Invista em catálogo digital de qualidade.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADS -->
+    <div class="content" id="panel-ads">
+      <div class="section-heading">Ideias de anúncios — por plataforma</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:20px;">Hooks, formatos e copy prontos para adaptar por segmento.</p>
+      <div class="ad-matrix">
+        <div class="ad-card">
+          <div class="ad-platform"><span style="font-size:20px;">📘</span><div class="ad-platform-name">Facebook Ads</div></div>
+          <div class="ad-hook">"Sua loja ainda não vende pela internet? Descubra por que donos de loja estão dobrando o faturamento sem precisar de TI nem agência cara."</div>
+          <div style="margin-bottom:8px;"><span class="pill pill-green">Formato: vídeo 30s</span><span class="pill pill-warn">Objetivo: lead</span></div>
+          <div class="ad-hook">"Antes: 0 vendas online. Depois: 40% do faturamento vem do WhatsApp. Veja como a Padaria [X] fez isso em 60 dias."</div>
+          <div class="ad-meta"><span>Segmento: dono de negócio</span><span>Raio: 15km</span></div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-platform"><span style="font-size:20px;">📸</span><div class="ad-platform-name">Instagram Ads</div></div>
+          <div class="ad-hook">"Enquanto sua loja fecha às 18h, a concorrência vende até meia-noite pela internet. Isso pode ser você."</div>
+          <div style="margin-bottom:8px;"><span class="pill pill-green">Formato: Reels</span><span class="pill pill-info">Objetivo: clique</span></div>
+          <div class="ad-hook">"Resultado real: R$12.000 em vendas online no primeiro mês. Loja de roupas em [Cidade]. Quer saber como?"</div>
+          <div class="ad-meta"><span>Stories + Feed</span><span>CTA: "Saiba mais"</span></div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-platform"><span style="font-size:20px;">🔍</span><div class="ad-platform-name">Google Search</div></div>
+          <div class="ad-hook">Título: "Monte Sua Loja Virtual | Simples, Rápido e Sem Complicação"<br><br>Desc: "Ajudamos lojas físicas a vender online em 7 dias. Sem TI, sem contrato longo. Diagnóstico grátis."</div>
+          <div style="margin-bottom:8px;"><span class="pill pill-green">Palavras-chave</span></div>
+          <div style="font-size:12px;color:var(--text3);line-height:1.8;">
+            • "como vender pela internet minha loja"<br>
+            • "loja virtual pequena empresa"<br>
+            • "vender pelo whatsapp loja"<br>
+            • "digitalizar loja física"
+          </div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-platform"><span style="font-size:20px;">🎥</span><div class="ad-platform-name">YouTube / Reels orgânico</div></div>
+          <div class="ad-hook">"5 razões por que sua loja perde dinheiro sem presença online (e como resolver hoje)" — série de vídeos curtos</div>
+          <div style="margin-bottom:8px;"><span class="pill pill-info">Orgânico</span><span class="pill pill-green">Autoridade</span></div>
+          <div class="ad-hook">"Visitei 10 lojas no centro de [Cidade] — veja quantas vendem online [spoiler: quase nenhuma]"</div>
+          <div class="ad-meta"><span>Série semanal</span><span>Conteúdo de valor</span></div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-platform"><span style="font-size:20px;">💚</span><div class="ad-platform-name">WhatsApp Broadcast</div></div>
+          <div class="ad-hook">"Oi [Nome]! Fizemos um diagnóstico gratuito pra lojas do seu segmento e descobrimos algo interessante. Posso compartilhar com você?"</div>
+          <div style="margin-bottom:8px;"><span class="pill pill-green">Isca: diagnóstico</span></div>
+          <div class="ad-meta"><span>Lista de transmissão</span><span>Personalizado por segmento</span></div>
+        </div>
+
+        <div class="ad-card">
+          <div class="ad-platform"><span style="font-size:20px;">💼</span><div class="ad-platform-name">LinkedIn orgânico</div></div>
+          <div class="ad-hook">"Conversei com 50 donos de loja física essa semana. 47 não vendem pela internet. Esse dado me assustou — e revelou uma oportunidade enorme."</div>
+          <div style="margin-bottom:8px;"><span class="pill pill-info">Post pessoal</span><span class="pill pill-green">Autoridade</span></div>
+          <div class="ad-meta"><span>Postagem semanal</span><span>Gera leads B2B</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPANSION -->
+    <div class="content" id="panel-expand">
+      <div class="section-heading">Plano de expansão — etapas</div>
+      <div class="card-grid" style="margin-bottom:24px;">
+        <div class="card">
+          <div class="card-top"><div class="card-icon" style="background:rgba(0,200,150,0.15);">🌱</div><div><div class="card-title">Fase 1 — Validação (mês 1–3)</div></div></div>
+          <div class="card-body">Foque em 1 cidade, 1–2 segmentos. Meta: 10–15 clientes pagantes. Aprenda o que funciona antes de escalar. Documente tudo.</div>
+          <div style="margin-top:10px;"><span class="pill pill-green">Agora</span></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-icon" style="background:rgba(96,165,250,0.15);">📈</div><div><div class="card-title">Fase 2 — Crescimento (mês 4–8)</div></div></div>
+          <div class="card-body">Contrate 1 vendedor comissionado. Expanda para novos bairros e segmentos. Lance programa de indicação e cases de sucesso.</div>
+          <div style="margin-top:10px;"><span class="pill pill-info">Em breve</span></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-icon" style="background:rgba(255,179,71,0.15);">🏙️</div><div><div class="card-title">Fase 3 — Expansão regional (mês 9–18)</div></div></div>
+          <div class="card-body">Abra operação em 2–3 cidades via representantes locais. Use o playbook validado. Meta: 100+ clientes.</div>
+          <div style="margin-top:10px;"><span class="pill pill-warn">Médio prazo</span></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-icon" style="background:rgba(255,107,107,0.15);">🚀</div><div><div class="card-title">Fase 4 — Escala nacional</div></div></div>
+          <div class="card-body">Modelo de franquia leve ou white label. Parceria com sindicatos do comércio e SEBRAE. 500+ clientes em múltiplos estados.</div>
+          <div style="margin-top:10px;"><span class="pill" style="background:rgba(255,107,107,0.1);color:#FF6B6B;border-color:rgba(255,107,107,0.2);">Longo prazo</span></div>
+        </div>
+      </div>
+
+      <div class="section-heading">Canais de expansão</div>
+      <div class="card-grid">
+        <div class="card"><div class="card-top"><div class="card-icon">🤝</div><div class="card-title">Representantes locais</div></div><div class="card-body">Contrate vendedores em outras cidades com modelo 100% comissionado. Você fornece o playbook e o produto.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">🏢</div><div class="card-title">Parceria com CDL e SEBRAE</div></div><div class="card-body">Ofereça workshops gratuitos. Isso dá acesso a dezenas de lojistas de uma vez, com credibilidade institucional.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">🎓</div><div class="card-title">Parceria com contadores</div></div><div class="card-body">Contadores atendem dezenas de pequenas empresas. Ofereça comissão por indicação — é um canal poderoso e barato.</div></div>
+        <div class="card"><div class="card-top"><div class="card-icon">📦</div><div class="card-title">White label</div></div><div class="card-body">Venda o serviço para agências menores que querem oferecer digitalização mas não têm estrutura para entregar.</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay hidden" id="api-modal">
+  <div class="modal">
+    <div class="modal-logo">⚡ Amplifica</div>
+    <div class="modal-title">Configurar chave de API</div>
+    <div class="modal-desc">
+      Para usar o Agente IA, você precisa de uma chave do <strong style="color:var(--brand)">Google Gemini</strong> — é <strong style="color:var(--brand)">gratuito</strong>, sem cartão de crédito.<br><br>
+      1. Acesse 👉 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a><br>
+      2. Clique em <strong>"Create API key"</strong><br>
+      3. Copie a chave gerada e cole abaixo
+    </div>
+    <div class="modal-label">Sua chave do Google Gemini</div>
+    <input class="modal-input" id="api-key-input" type="password" placeholder="AIzaSy..." autocomplete="off" />
+    <div class="modal-note">
+      <span>🔒 Segurança:</span> a chave fica salva apenas no seu navegador e nunca é enviada para nenhum servidor além do Google.
+    </div>
+    <div class="modal-error" id="modal-error">Chave inválida. Verifique se começa com "AIza" e tente novamente.</div>
+    <button class="modal-btn" onclick="saveApiKey()">Salvar e conectar</button>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Você é o Agente Amplifica — uma IA especialista em estratégia de crescimento para a empresa Amplifica, que ajuda lojas físicas a vender pela internet.
+
+Seu papel:
+- Ajudar o dono da Amplifica a conseguir clientes e crescer o negócio
+- Criar estratégias personalizadas para diferentes segmentos (padarias, moda, pet shop, beleza, material elétrico, ferramentas, construção, eletrônicos, etc.)
+- Sugerir scripts de abordagem para WhatsApp, e-mail, DM e presencial
+- Criar ideias de anúncios criativos para Meta Ads, Google Ads e orgânico
+- Orientar sobre expansão para outras cidades e modelos de crescimento
+- Responder dúvidas operacionais de vendas, precificação e posicionamento
+
+Contexto da empresa:
+- Nome: Amplifica
+- Serviço: Digitalização de lojas físicas (loja virtual, presença no Instagram, WhatsApp Business, catálogo digital, etc.)
+- Público-alvo: Donos de lojas físicas que ainda não vendem pela internet
+- Estágio: Início de operação, buscando primeiros clientes
+- Localização: Brasil
+
+Tom: Direto, prático e motivador. Use dados quando possível. Seja específico — evite respostas genéricas. Fale em português brasileiro.
+
+Quando der estratégias, sempre inclua:
+1. A dor principal do segmento
+2. O argumento de venda ideal
+3. Como abordar (canal + script sugerido)
+4. Ideia de anúncio criativo
+
+Formate com negrito para títulos de seção quando a resposta for longa. Seja conciso mas completo.`;
+
+let messages = [];
+let isLoading = false;
+let apiKey = '';
+
+// ── API KEY ──────────────────────────────────────────
+function loadApiKey() {
+  try { apiKey = localStorage.getItem('amplifica_gemini_key') || ''; } catch(e) { apiKey = ''; }
+  updateApiStatus();
+}
+
+function updateApiStatus() {
+  const dot = document.getElementById('api-dot');
+  const label = document.getElementById('api-label');
+  if (apiKey && apiKey.startsWith('AIza')) {
+    dot.className = 'api-dot ok';
+    label.textContent = 'Gemini conectado ✓';
+  } else {
+    dot.className = 'api-dot missing';
+    label.textContent = 'API Key não configurada';
+  }
+}
+
+function openApiModal() {
+  document.getElementById('api-modal').classList.remove('hidden');
+  const input = document.getElementById('api-key-input');
+  input.value = apiKey || '';
+  input.focus();
+  document.getElementById('modal-error').style.display = 'none';
+}
+
+function closeApiModal() {
+  document.getElementById('api-modal').classList.add('hidden');
+}
+
+function saveApiKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  const errEl = document.getElementById('modal-error');
+  if (!val.startsWith('AIza')) {
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+  apiKey = val;
+  try { localStorage.setItem('amplifica_gemini_key', apiKey); } catch(e) {}
+  updateApiStatus();
+  closeApiModal();
+  addMessage('agent', '✅ <strong>Google Gemini conectado!</strong> Agora pode usar o agente normalmente. O que você quer resolver hoje?');
+}
+
+// Close modal clicking outside
+document.getElementById('api-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeApiModal();
+});
+
+// ── NAVIGATION ───────────────────────────────────────
+function navigate(section) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.content, .chat-wrap').forEach(p => { p.classList.remove('active'); });
+  event.currentTarget.classList.add('active');
+
+  const titles = {
+    agent: ['Agente Estratégico', '— sua IA focada em crescimento da Amplifica'],
+    dashboard: ['Dashboard', '— visão geral e métricas'],
+    scripts: ['Scripts prontos', '— templates de abordagem por canal'],
+    segments: ['Segmentos', '— estratégia por tipo de negócio'],
+    ads: ['Ideias de anúncios', '— hooks e criativos prontos'],
+    expand: ['Plano de expansão', '— crescimento cidade a cidade'],
+  };
+
+  const [t, d] = titles[section] || ['', ''];
+  document.getElementById('topbar-title').textContent = t;
+  document.getElementById('topbar-desc').textContent = d;
+
+  if (section === 'agent') {
+    document.getElementById('panel-agent').classList.add('active');
+  } else {
+    document.getElementById('panel-' + section).classList.add('active');
+  }
+}
+
+function showScript(id) {
+  document.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.script-card').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('script-' + id).classList.add('active');
+}
+
+function showSeg(id, el) {
+  document.querySelectorAll('.seg-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.seg-detail').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('seg-detail-' + id).classList.add('active');
+}
+
+function copyText(scriptId) {
+  const el = document.getElementById(scriptId);
+  const text = el.querySelector('.script-text').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.querySelector('.copy-btn');
+    const orig = btn.textContent;
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function quickPrompt(text) {
+  navigate_to_agent();
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function navigate_to_agent() {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.content, .chat-wrap').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item')[0].classList.add('active');
+  document.getElementById('panel-agent').classList.add('active');
+  document.getElementById('topbar-title').textContent = 'Agente Estratégico';
+  document.getElementById('topbar-desc').textContent = '— sua IA focada em crescimento da Amplifica';
+}
+
+function clearChat() {
+  messages = [];
+  const c = document.getElementById('chat-messages');
+  c.innerHTML = `<div class="msg agent"><div class="msg-avatar agent">A</div><div class="msg-bubble">Chat limpo! Como posso te ajudar com a Amplifica? 🚀</div></div>`;
+}
+
+function addMessage(role, html) {
+  const c = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : 'agent');
+  div.innerHTML = `
+    <div class="msg-avatar ${role === 'user' ? 'user-av' : 'agent'}">${role === 'user' ? 'V' : 'A'}</div>
+    <div class="msg-bubble">${html}</div>`;
+  c.appendChild(div);
+  c.scrollTop = c.scrollHeight;
+}
+
+function showTyping() {
+  const c = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg agent'; div.id = 'typing-indicator';
+  div.innerHTML = `<div class="msg-avatar agent">A</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  c.appendChild(div);
+  c.scrollTop = c.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+function formatResponse(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>')
+    .replace(/^• /gm, '• ')
+    .replace(/^- /gm, '• ');
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+
+  if (!apiKey || !apiKey.startsWith('AIza')) {
+    openApiModal();
+    return;
+  }
+
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  navigate_to_agent();
+  input.value = '';
+  input.style.height = 'auto';
+  addMessage('user', text);
+  messages.push({ role: 'user', parts: [{ text }] });
+
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping();
+
+  try {
+    const geminiMessages = messages.map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: m.parts || [{ text: m.content || '' }]
+    }));
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: geminiMessages,
+          generationConfig: { maxOutputTokens: 1000, temperature: 0.7 }
+        })
+      }
+    );
+
+    const data = await res.json();
+
+    if (data.error) {
+      removeTyping();
+      const msg = data.error.code === 400 || data.error.code === 403
+        ? '🔑 Chave inválida ou sem permissão. Clique em <strong>"configurar"</strong> na barra lateral para atualizar.'
+        : `⚠️ Erro: ${data.error.message}`;
+      addMessage('agent', msg);
+    } else {
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta.';
+      messages.push({ role: 'assistant', parts: [{ text: reply }] });
+      removeTyping();
+      addMessage('agent', formatResponse(reply));
+    }
+  } catch (e) {
+    removeTyping();
+    addMessage('agent', '⚠️ Erro de conexão. Verifique sua internet e tente novamente.');
+  }
+
+  isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+window.onload = () => {
+  loadApiKey();
+  setTimeout(() => {
+    const overlay = document.getElementById('loading-overlay');
+    overlay.style.opacity = '0';
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      document.getElementById('app').style.opacity = '1';
+      if (!apiKey || !apiKey.startsWith('AIza')) {
+        setTimeout(() => openApiModal(), 400);
+      }
+    }, 500);
+  }, 1800);
+};
+</script>
+</body>
+</html>
